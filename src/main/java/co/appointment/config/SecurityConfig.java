@@ -1,5 +1,6 @@
 package co.appointment.config;
 
+import co.appointment.handler.CustomAccessDeniedHandler;
 import co.appointment.shared.constant.RoleConstants;
 import co.appointment.shared.util.SharedJwtUtils;
 import lombok.RequiredArgsConstructor;
@@ -23,11 +24,13 @@ public class SecurityConfig {
     private final AppConfigProperties appConfigProperties;
 
     @Bean
-    public SecurityFilterChain filterChain(final HttpSecurity http) throws Exception {
+    public SecurityFilterChain filterChain(final HttpSecurity http, final CustomAccessDeniedHandler accessDeniedHandler)
+            throws Exception {
         return http.cors(AbstractHttpConfigurer::disable)
                 .csrf(AbstractHttpConfigurer::disable)
                 .authorizeHttpRequests(this::setRequestMatchers)
                 .oauth2ResourceServer((oauth2) -> oauth2.jwt(Customizer.withDefaults()))
+                .exceptionHandling(exception -> exception.accessDeniedHandler(accessDeniedHandler))
                 .build();
     }
 

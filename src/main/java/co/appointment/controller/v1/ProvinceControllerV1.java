@@ -1,8 +1,11 @@
 package co.appointment.controller.v1;
 
+import static co.appointment.shared.constant.SharedConstants.X_CORRELATION_ID;
+
 import co.appointment.dto.ProvinceDTO;
 import co.appointment.service.ProvinceService;
 import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.media.ArraySchema;
 import io.swagger.v3.oas.annotations.media.Content;
 import io.swagger.v3.oas.annotations.media.Schema;
@@ -10,9 +13,11 @@ import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import java.util.List;
+import java.util.UUID;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.RequestHeader;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
@@ -37,8 +42,11 @@ public class ProvinceControllerV1 {
                 @ApiResponse(responseCode = "500", description = "Internal Server Error", content = @Content)
             })
     @GetMapping
-    public ResponseEntity<List<ProvinceDTO>> getProvinces() {
-        return ResponseEntity.ok(provinceService.getProvinces());
+    public ResponseEntity<List<ProvinceDTO>> getProvinces(
+            @RequestHeader(name = X_CORRELATION_ID)
+                    @Parameter(description = "Correlation ID for request tracing", required = true)
+                    final UUID xCorrelationId) {
+        return ResponseEntity.ok(provinceService.getProvinces(xCorrelationId));
     }
 
     //    @Operation(summary = "Get provinces", description = "Retrieves a list of provinces")

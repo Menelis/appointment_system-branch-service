@@ -24,7 +24,7 @@ public class ProvinceService {
     private final ProvinceRepository provinceRepository;
     private final ProvinceMapper provinceMapper;
 
-    public List<ProvinceDTO> getProvinces() {
+    public List<ProvinceDTO> getProvinces(final UUID xCorrelationId) {
         return provinceRepository.findAll(Sort.by(Sort.Direction.ASC, "name")).stream()
                 .map(provinceMapper::mapToDto)
                 .toList();
