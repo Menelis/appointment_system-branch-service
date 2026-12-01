@@ -23,7 +23,7 @@ CREATE TABLE branches
     version BIGINT NOT NULL DEFAULT 1,
     created_at TIMESTAMP WITH TIME ZONE NOT NULL DEFAULT NOW(),
     updated_at TIMESTAMP WITH TIME ZONE NOT NULL DEFAULT NOW(),
-    name VARCHAR(50) NOT NULL,
+    name VARCHAR(100) NOT NULL,
     physical_address_line1 VARCHAR(255) NOT NULL,
     physical_address_line2 VARCHAR(255) NOT NULL,
     physical_suburb VARCHAR(50) NOT NULL,
