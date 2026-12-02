@@ -1,7 +1,7 @@
 spring:
   grpc:
     server:
-      port: 9091
+      enabled: false
 
   cloud:
     config:
