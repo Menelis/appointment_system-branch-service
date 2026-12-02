@@ -69,36 +69,10 @@ Centralized branch management and reference lookup service for the **Appointment
 * Access to internal Maven artifacts (`co.appointment.shared:appointment-system-shared` and `za.co:code-format`)
 
 ---
-
-## Environment Variables
-
-Before starting the server, configure the following required environment variables:
-
-| Variable | Required | Example Value | Description |
-| :--- | :---: | :--- | :--- |
-| `SPRING_PROFILES_ACTIVE` | Yes | `default` | Active Spring profile(s) for the branch service. |
-| `SPRING_CLOUD_CONFIG_LABEL` | Yes | `dev` | Git branch/label used by Spring Cloud Config Server to load the configuration. |
-| `VAULT_TOKEN` | Yes | `hvs.xxxxxxxxxxxxxxxxxxxx` | Authentication token used to read secrets from HashiCorp Vault. |
-
----
-
 ## Running the Application
 
 The service runs on port **`9002`**.
 
-### Windows
 ```shell
-SET SPRING_PROFILES_ACTIVE=default
-SET SPRING_CLOUD_CONFIG_LABEL=dev
-SET VAULT_TOKEN=hvs.xxxxxxxxxxxxxxxxxxxx
-
-mvn spring-boot:run
-```
-
-### Linux / macOS
-```shell
-export SPRING_PROFILES_ACTIVE=default
-export SPRING_CLOUD_CONFIG_LABEL=dev
-export VAULT_TOKEN=hvs.xxxxxxxxxxxxxxxxxxxx
 mvn spring-boot:run
 ```
