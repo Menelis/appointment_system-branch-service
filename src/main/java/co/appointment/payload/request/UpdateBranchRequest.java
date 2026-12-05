@@ -1,7 +1,9 @@
 package co.appointment.payload.request;
 
+import co.appointment.shared.customAnnotations.ValidUuid;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotEmpty;
 import jakarta.validation.constraints.NotNull;
-import java.util.UUID;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
 
@@ -10,5 +12,8 @@ import lombok.EqualsAndHashCode;
 public class UpdateBranchRequest extends CreateBranchRequest {
 
     @NotNull(message = "Branch Id cannot be null")
-    private UUID id;
+    @NotBlank
+    @NotEmpty
+    @ValidUuid(message = "Invalid UUID format for Branch Id")
+    private String id;
 }

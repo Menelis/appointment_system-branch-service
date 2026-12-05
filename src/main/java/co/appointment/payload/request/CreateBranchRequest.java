@@ -1,6 +1,7 @@
 package co.appointment.payload.request;
 
 import co.appointment.dto.AddressDto;
+import jakarta.validation.Valid;
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotEmpty;
@@ -18,6 +19,7 @@ public class CreateBranchRequest {
     private String name;
 
     @NotNull
+    @Valid
     private AddressDto physicalAddress;
 
     @Email(message = "Invalid Email")

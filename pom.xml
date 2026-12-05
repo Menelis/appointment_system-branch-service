@@ -21,6 +21,7 @@
         <springdoc-openapi-starter-webmvc-ui.version>3.2.0</springdoc-openapi-starter-webmvc-ui.version>
         <code-format.version>1.0.0</code-format.version>
         <mapstruct.version>1.6.3</mapstruct.version>
+        <caffeine.version>3.3.1</caffeine.version>
     </properties>
     <dependencyManagement>
         <dependencies>
@@ -75,6 +76,16 @@
             <groupId>org.mapstruct</groupId>
             <artifactId>mapstruct</artifactId>
             <version>${mapstruct.version}</version>
+        </dependency>
+        <!--Caching-->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-cache</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>com.github.ben-manes.caffeine</groupId>
+            <artifactId>caffeine</artifactId>
+            <version>${caffeine.version}</version>
         </dependency>
         <!--Custom Shared Library-->
         <dependency>

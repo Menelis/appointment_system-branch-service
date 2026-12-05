@@ -8,5 +8,6 @@ import org.springframework.data.repository.ListPagingAndSortingRepository;
 
 public interface ProvinceRepository
         extends CrudRepository<ProvinceEntity, UUID>, ListPagingAndSortingRepository<ProvinceEntity, UUID> {
+
     Page<ProvinceEntity> findByNameContainingIgnoreCase(String name, Pageable pageable);
 }
