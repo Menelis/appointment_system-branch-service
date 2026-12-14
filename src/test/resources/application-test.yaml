@@ -3,13 +3,6 @@ spring:
     server:
       enabled: false
 
-  cache:
-    cache-names:
-      - provinces
-      - cities
-    caffeine:
-      spec: maximumSize=5,expireAfterWrite=1m,recordStats
-
   cloud:
     config:
       enabled: false
@@ -24,3 +17,10 @@ spring:
 
   flyway:
     enabled: false
+
+app:
+  caches:
+    -
+      cache-name: provinces
+    -
+      cache-name: cities

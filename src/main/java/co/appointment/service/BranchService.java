@@ -1,5 +1,6 @@
 package co.appointment.service;
 
+import co.appointment.cache.CacheStore;
 import co.appointment.dto.BranchDto;
 import co.appointment.mapper.BranchMapper;
 import co.appointment.payload.request.CreateBranchRequest;
@@ -7,9 +8,7 @@ import co.appointment.payload.request.UpdateBranchRequest;
 import co.appointment.persistence.BranchEntity;
 import co.appointment.persistence.BranchRepository;
 import co.appointment.persistence.CityEntity;
-import co.appointment.persistence.CityRepository;
 import co.appointment.persistence.ProvinceEntity;
-import co.appointment.persistence.ProvinceRepository;
 import co.appointment.shared.dto.ServiceResponseDto;
 import co.appointment.shared.exception.ServiceException;
 import co.appointment.shared.util.SharedObjectUtils;
@@ -33,11 +32,7 @@ public class BranchService {
 
     private final BranchRepository branchRepository;
     private final BranchMapper branchMapper;
-
-    // Read this from cache
-    private final LocationLookupService locationLookupService;
-    private final ProvinceRepository provinceRepository;
-    private final CityRepository cityRepository;
+    private final CacheStore cacheStore;
 
     public List<BranchDto> getBranches(final UUID provinceId, final UUID cityId, final UUID xCorrelationId) {
 
@@ -80,8 +75,8 @@ public class BranchService {
     public ServiceResponseDto createBranch(final CreateBranchRequest branchRequest, final UUID xCorrelationId) {
 
         ProvinceEntity province =
-                validateProvince(branchRequest.getPhysicalAddress().getProvinceId(), xCorrelationId);
-        validateCity(branchRequest.getPhysicalAddress().getCityId(), province, xCorrelationId);
+                validateProvince(branchRequest.getPhysicalAddress().getProvinceId());
+        validateCityId(branchRequest.getPhysicalAddress().getCityId(), province);
 
         branchRepository.save(branchMapper.mapToEntity(branchRequest));
 
@@ -95,8 +90,8 @@ public class BranchService {
             final UUID id, final UpdateBranchRequest branchRequest, final UUID xCorrelationId) {
 
         ProvinceEntity province =
-                validateProvince(branchRequest.getPhysicalAddress().getProvinceId(), xCorrelationId);
-        validateCity(branchRequest.getPhysicalAddress().getCityId(), province, xCorrelationId);
+                validateProvince(branchRequest.getPhysicalAddress().getProvinceId());
+        validateCityId(branchRequest.getPhysicalAddress().getCityId(), province);
 
         BranchEntity existingBranch =
                 branchRepository.findById(id).orElseThrow(() -> new ServiceException(HttpStatus.NO_CONTENT));
@@ -126,29 +121,27 @@ public class BranchService {
                 .build();
     }
 
-    private ProvinceEntity validateProvince(final String provinceId, final UUID xCorrelationId) {
-        ProvinceEntity province = locationLookupService.findProvince(provinceId);
+    private ProvinceEntity validateProvince(final String provinceId) {
+        ProvinceEntity province = cacheStore.getProvinceById(UUID.fromString(provinceId));
         if (province == null) {
             throw new ServiceException(
                     HttpStatus.BAD_REQUEST,
                     ServiceResponseDto.builder()
                             .success(false)
-                            .correlationId(xCorrelationId)
                             .responseMessage("No province exists in reference data with id=[%s]".formatted(provinceId))
                             .build());
         }
         return province;
     }
 
-    private void validateCity(final String cityId, final ProvinceEntity province, final UUID xCorrelationId) {
-        CityEntity city = locationLookupService.findCity(cityId);
+    void validateCityId(final String cityId, final ProvinceEntity province) {
+        CityEntity city = cacheStore.getCityById(UUID.fromString(cityId));
         if (city == null) {
             throw new ServiceException(
                     HttpStatus.BAD_REQUEST,
                     ServiceResponseDto.builder()
                             .success(false)
-                            .responseMessage("No city exists with id=[%s] from reference data".formatted(cityId))
-                            .correlationId(xCorrelationId)
+                            .responseMessage("No city exists in reference data with id=[%s]".formatted(cityId))
                             .build());
         }
         if (city.getProvinceId() != province.getId()) {
@@ -156,8 +149,8 @@ public class BranchService {
                     HttpStatus.BAD_REQUEST,
                     ServiceResponseDto.builder()
                             .success(false)
-                            .responseMessage("City Id does not belong to the specified province Id")
-                            .correlationId(xCorrelationId)
+                            .responseMessage("No city exists with id=[%s] that belongs to province=[%s]"
+                                    .formatted(cityId, province.getName()))
                             .build());
         }
     }
