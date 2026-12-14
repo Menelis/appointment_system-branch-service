@@ -1,9 +1,8 @@
 package co.appointment.config;
 
-import java.util.Objects;
-import org.springframework.boot.cache.autoconfigure.CacheProperties;
-import org.springframework.boot.context.properties.EnableConfigurationProperties;
-import org.springframework.cache.CacheManager;
+import com.github.benmanes.caffeine.cache.Caffeine;
+import java.time.Duration;
+import org.springframework.boot.cache.autoconfigure.CacheManagerCustomizer;
 import org.springframework.cache.annotation.EnableCaching;
 import org.springframework.cache.caffeine.CaffeineCacheManager;
 import org.springframework.context.annotation.Bean;
@@ -11,15 +10,22 @@ import org.springframework.context.annotation.Configuration;
 
 @Configuration
 @EnableCaching
-@EnableConfigurationProperties({CacheProperties.class})
 public class CacheConfig {
 
     @Bean
-    public CacheManager cacheManager(final CacheProperties cacheProperties) {
-        CaffeineCacheManager caffeineCacheManager = new CaffeineCacheManager();
-        caffeineCacheManager.setCacheNames(cacheProperties.getCacheNames());
-        caffeineCacheManager.setCacheSpecification(
-                Objects.requireNonNull(cacheProperties.getCaffeine().getSpec()));
-        return caffeineCacheManager;
+    public CacheManagerCustomizer<CaffeineCacheManager> cacheManagerCustomizer(
+            final AppConfigProperties configProperties) {
+        return cacheManager -> {
+            configProperties.getCaches().forEach(cache -> {
+                boolean recordStats = cache.isRecordStats();
+                var caffeineBuilder = Caffeine.newBuilder()
+                        .maximumSize(cache.getMaximumSize())
+                        .expireAfterWrite(Duration.ofMinutes(cache.getExpireAfterWriteInMinutes()));
+                if (recordStats) {
+                    caffeineBuilder.recordStats();
+                }
+                cacheManager.registerCustomCache(cache.getCacheName(), caffeineBuilder.build());
+            });
+        };
     }
 }

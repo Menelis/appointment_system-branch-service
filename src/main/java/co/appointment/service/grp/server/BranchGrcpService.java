@@ -25,6 +25,7 @@ public class BranchGrcpService extends BranchServiceGrpc.BranchServiceImplBase {
                 .orElseThrow(
                         () -> new IllegalArgumentException("No branch exist with id=[%s]".formatted(request.getId())));
         GetBranchResponse.Builder builder = GetBranchResponse.newBuilder()
+                .setId(branchSummary.id().toString())
                 .setName(branchSummary.name())
                 .setPhysicalAddress(Address.newBuilder()
                         .setAddressLine1(branchSummary.addressLine1())

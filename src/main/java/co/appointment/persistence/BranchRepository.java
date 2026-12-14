@@ -34,7 +34,8 @@ public interface BranchRepository
     List<BranchEntity> findAllByProvinceIdAndCityId(UUID provinceId, UUID cityId);
 
     @Query("""
-         SELECT b.name,
+         SELECT b.id,
+                b.name,
                 physical_address_line1 AS address_Line1,
                 physical_address_line2 AS address_Line2,
                 physical_suburb as suburb,
